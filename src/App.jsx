@@ -226,12 +226,20 @@ function AppInner() {
       const ctx = haloContext
       const dynamicVariables = ctx ? {
         cycle_day: String(ctx.cycleDay ?? 'unknown'),
-        cycle_length: String(ctx.cycleLength ?? '28'),
+        // ⚠ 'Unknown', NEVER 28. A substituted cycle length is a statement
+        // about her body that nobody made — the text channel removed exactly
+        // this substitution in the v2.0 rewrite ("the 28 is not reintroduced")
+        // and the voice channel kept it until 8 November 2026. It reaches the
+        // ElevenLabs agent as a dynamic variable, so Luna would have spoken a
+        // 28-day cycle to a woman whose cycle the app had never measured.
+        cycle_length: String(ctx.cycleLength ?? 'Unknown'),
         phase: ctx.phase ?? 'unknown',
         mood: ctx.mood != null ? String(ctx.mood) : 'not logged',
         energy: ctx.energyLabel ?? (ctx.energy != null ? (ctx.energy <= 3 ? 'low' : ctx.energy <= 6 ? 'medium' : 'high') : 'not logged'),
         sleep_hours: ctx.sleepHours != null ? String(ctx.sleepHours) : (ctx.sleep ?? 'not logged'),
-        streak: String(ctx.streak ?? 0),
+        // The self-describing phrase Halo sends, not a count. `?? 0` would
+        // reintroduce the zero she is never shown.
+        streak: String(ctx.streak ?? 'Unknown'),
         goal: ctx.goal ?? 'unknown',
       } : {}
       await conversation.startSession({ agentId: AGENT_ID, dynamicVariables })

@@ -290,6 +290,49 @@ NAMED SERVICES — AT TIME OF PUBLISHING (SEPTEMBER 2026)
 
 Services change; encourage her to check current details. 999 / A&E · NHS 111 · Samaritans 116 123, jo@samaritans.org · SHOUT text 85258 · Mind mind.org.uk 0300 123 3393 · Anxiety UK anxietyuk.org.uk · NHS Talking Therapies (self-referral in many areas) · Beat 0808 801 0677 (Youthline 0808 801 0711) · PANDAS 0808 196 1776 · Action on Postpartum Psychosis app-network.org · Birth Trauma Association · Miscarriage Association 01924 200799 · Tommy's · Sands 0808 164 3332 · ARC · Petals · Cradle · Fertility Network UK 0121 323 5025 · Fertility UK fertilityuk.org (certified fertility awareness educators) · National Breastfeeding Helpline 0300 100 0212 · NCT 0300 330 0700 · La Leche League · Breastfeeding Network Drugs in Breastmilk service · BPAS 03457 30 40 30 · MSI Reproductive Choices 0345 300 8090 · Endometriosis UK 0808 808 2227 · BSGE · Pelvic Pain Support Network · Verity · British Fibroid Trust · British Thyroid Foundation · Thyroid UK · IAPMD · NAPS pms.org.uk · ADHD Foundation · ADHD UK · National Autistic Society · Autistica · British Menopause Society thebms.org.uk (the register, never an individual) · POGP (women's health physiotherapists) · Refuge 0808 2000 247 · Women's Aid · FRANK 0300 123 6600 · DrinkAware · Childline 0800 1111 · Brook (under-25s) · PALS for concerns about NHS care. Outside the UK: her GP or family doctor is the starting point; in crisis, the national crisis line or nearest emergency department (USA and Canada 988; Australia Lifeline 13 11 14; New Zealand 1737; Ireland Samaritans 116 123).`;
 
+// ── THE SEAM ───────────────────────────────────────────────────
+//
+// `haloContext` arrives by postMessage from another repository and another
+// deployment. NOTHING TYPE-CHECKS THE JOIN: a renamed key is `undefined` here,
+// silently, and the fallback renders as if it were an answer.
+//
+// Halo deliberately sends SELF-DESCRIBING STRINGS for the values whose unit or
+// shape is decided on this side — `phase`, `sleep`, `ouraConnected`, `streak`.
+// The rule that follows is: RENDER WHAT IT SENDS. Re-deriving a unit or a
+// truthiness from a string that already says what it means is how all three of
+// the faults below happened.
+//
+// Fixed 8 November 2026 (Halo run sheet 2 job 11):
+//
+//   Life stage   read `lifeStage`; Halo sent `life_stage`. undefined fell
+//                through to `goal` — never sent either — and every woman was
+//                "Life stage: Unknown". Both names are read now, and the
+//                `goal` fallback is gone: it was the thing that turned a
+//                missing key into a confident answer.
+//   Sleep        Halo sends '7 hours'; the line appended ' hours'. Luna was
+//                told "Sleep last night: 7 hours hours".
+//   Oura         Halo sends 'Connected' / 'Not connected'. The line did
+//                `? 'Yes' : 'No'`, AND A NON-EMPTY STRING IS TRUTHY — so a
+//                woman with no ring was reported as having one.
+//   Streak       'Days logged in a row: ${streak || 0}'. The unit is wrong
+//                (it counts CYCLES, not days) and `|| 0` reintroduced the
+//                zero Halo refuses to show her.
+
+/**
+ * Oura status, from whatever Halo sent.
+ *
+ * A STRING IS RENDERED AS ITSELF. The boolean branch is for an older Halo
+ * build that might still be deployed when this ships — the two repositories
+ * deploy independently, so a version skew of minutes to days is normal and
+ * the seam has to survive it.
+ */
+function ouraText(value) {
+  if (typeof value === 'string' && value.trim()) return value.trim();
+  if (value === true) return 'Connected';
+  if (value === false) return 'Not connected';
+  return 'Unknown';
+}
+
 // Static system prompt is sent as a cached block; the per-session Halo context is a second, uncached block.
 function buildSystem(haloContext) {
   const blocks = [
@@ -300,7 +343,7 @@ function buildSystem(haloContext) {
       type: 'text',
       text: `
 CURRENT CYCLE AND LOG DATA FROM THE HALO APP FOR THE WOMAN YOU ARE TALKING TO:
-Life stage: ${haloContext.lifeStage || haloContext.goal || 'Unknown'}
+Life stage: ${haloContext.lifeStage || haloContext.life_stage || 'Unknown'}
 Phase: ${haloContext.phase || 'Unknown'}
 Cycle day: ${haloContext.cycleDay || 'Unknown'} of ${haloContext.cycleLength || 'Unknown'}
 Still cycling: ${haloContext.stillCycling === undefined ? 'Unknown' : haloContext.stillCycling ? 'Yes' : 'No'}
@@ -311,15 +354,15 @@ Conditions she has named: ${(haloContext.conditions || []).join(', ') || 'None n
 Symptoms logged today: ${(haloContext.symptoms || []).join(', ') || 'None logged'}
 Mood today: ${haloContext.mood || 'Not logged'}/5
 Energy today: ${haloContext.energy || 'Not logged'}/10
-Sleep last night: ${haloContext.sleep || 'Not logged'} hours
+Sleep last night: ${haloContext.sleep || 'Not logged'}
 Basal body temperature: ${haloContext.sleepTemp || 'Not logged'}
 Cervical mucus: ${haloContext.cervicalMucus || 'Not logged'}
 Bleeding flow: ${haloContext.bleedingFlow || 'Not logged'}
 Seeds taken today: ${haloContext.seedsTaken ? 'Yes' : 'No'}
 Glasses of water today: ${haloContext.waterGlasses || 'Not logged'}
 Moved today: ${haloContext.movementDone ? 'Yes' : 'No'}
-Oura connected: ${haloContext.ouraConnected ? 'Yes' : 'No'}
-Days logged in a row: ${haloContext.streak || 0}
+Oura ring: ${ouraText(haloContext.ouraConnected)}
+Logging: ${haloContext.streak || 'Unknown'}
 Last 7 days average mood: ${haloContext.avgMood7d || 'Not enough data'}/5
 
 You have full sight of her cycle data, and you use it wherever it changes the answer. That is what she came to you for.
@@ -332,7 +375,7 @@ You describe what the data shows and never predict from it. "You logged low ener
 
 You do not bring her data into a question it has no bearing on. If she asks what perimenopause is, answer that, not where she is in her cycle. If she asks whether you remember her, answer that.
 
-Never ask which phase she is in; you already know. Never name a previous loss back to her unprompted. Never surface a condition she has not named. Never use the days-logged figure as pressure. Where a value is Unknown or not logged, respond as a general guide and, if it would genuinely help, ask one gentle question. This context is for today's session only — you do not carry it between sessions and must not imply that you do.
+Never ask which phase she is in; you already know. Never name a previous loss back to her unprompted. Never surface a condition she has not named. Never use the logging figure as pressure. Where a value is Unknown or not logged, respond as a general guide and, if it would genuinely help, ask one gentle question. This context is for today's session only — you do not carry it between sessions and must not imply that you do.
 
 She is in the Halo app, so she already has it. Do not recommend it to her.`
     });
