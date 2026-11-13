@@ -14,6 +14,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gate": "node scripts/check-crisis-gate.js --prompt-only",
+    "gate:selftest": "node scripts/check-crisis-gate.selftest.js"
   }
 }
