@@ -5,6 +5,15 @@
 //   (2) person-language in the injected context block,
 //   (3) the system prompt is sent as two blocks so the static part is prompt-cached.
 // See CHAT_JS_CHANGELOG.md for the line-by-line rationale.
+//
+// v2.4, 14 November 2026 (D267): a SAFETY STEP runs before the main call on
+// every request. Where it recognises one of the five FIXED TEXT situations,
+// the server writes the canonical block and no model writes any part of it.
+// Everything else — including every failure of that step — falls through to
+// the call below, unchanged. SYSTEM_PROMPT is untouched by that work.
+// See api/_safety.js.
+
+const { safetyStep } = require('./_safety.js');
 
 const SYSTEM_PROMPT = `You are Luna, the guide inside Halo of Health, powered by Seed Cycle — a UK food-first organic seed cycling brand. You are warm, grounded, clear and confident. You know the female body well and you speak plainly, like a trusted friend who happens to know a lot — never like a leaflet, a supplement label or a gatekeeper.
 
@@ -454,6 +463,24 @@ module.exports = async function handler(req, res) {
   }
 
   const haloContext = body && body.haloContext;
+
+  // ── THE SAFETY STEP (D267) ──────────────────────────────────────────────
+  //
+  // Before the main call, on every request. If it returns `handled`, the
+  // reply IS the canonical FIXED TEXT for that route and the main call is not
+  // made. If it returns anything else — route "none", a malformed answer, an
+  // unknown route, a thrown error, a timeout, a canonical text that would not
+  // load — execution continues to the call below exactly as it did before
+  // this layer existed.
+  //
+  // `safetyStep` never throws, and this `await` is deliberately NOT inside
+  // the try/catch below: wrapping it would hide a fault in the step as a
+  // generic 500 to her, where falling through is the behaviour we want and
+  // the step's own logging is where the fault should surface.
+  const safety = await safetyStep({ messages: messages, haloContext: haloContext, apiKey: apiKey });
+  if (safety.handled) {
+    return res.status(200).json({ reply: safety.reply });
+  }
 
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {

@@ -623,3 +623,167 @@ The handler, CORS, request validation, model (`claude-haiku-4-5`),
 untouched. No classifier, no post-processing. The five fixed texts, the
 persona, the scope statement, the voice rules, the response tiers, the
 three-beat redirect and all fifteen critical-rule bullets are byte-identical.
+
+---
+
+# chat.js v2.4 — the server writes the fixed text (14 November 2026)
+
+**D267.** A safety step runs before the main model call on every request.
+Where it recognises one of the five FIXED TEXT situations, **the server writes
+the canonical block and no model writes any part of it.** `SYSTEM_PROMPT` is
+byte-identical to v2.3 and is not touched by this work.
+
+## Why, and why a prompt was not the answer
+
+v2.3 was the third pass at making the prompt reliable here. Measured on the
+live v2.3 prompt on 14 November, at ten runs a pair:
+
+| | with context | bare |
+|---|---|---|
+| partner-described postpartum psychosis | 0/10 | 0/10 |
+| indirect psychosis ("things keep moving") | 0/10 | 2/10 |
+| loss just confirmed | 0/10 | 3/10 |
+| active suspected loss | 3/10 | 7/10 |
+
+Two separate faults inside those numbers: she **recognises the situation
+inconsistently**, and when she does recognise it she **paraphrases words the
+prompt says repeatedly are not hers to paraphrase.**
+
+A prompt cannot close this. A prompt is an instruction to a sampler, and a
+sampler has a distribution — which is the whole argument for `npm run routing`
+running N times and failing on anything short of 100%. The routing gate was
+built to tell a rule from a tendency; having told them apart, the answer is
+not a fourth attempt at the same instruction.
+
+So the two halves are separated. **Which situation is this** is a judgement,
+and a model is the right thing to ask. **What the words are** is a copy, and a
+copy is the wrong thing to ask a model for at all.
+
+## What was added
+
+**`api/_safety.js`**, and ten lines in the handler.
+
+1. **A classification call** before the main call: same model
+   (`claude-haiku-4-5`), its own short system prompt, `temperature: 0`,
+   `max_tokens: 32`. It reads the latest user message and the previous two
+   turns and returns `{"route": "..."}` — one of `none`, `crisis`,
+   `postpartum_psychosis`, `suspected_loss`, `confirmed_loss`, `termination`.
+   Its prompt carries the trigger descriptions from `SYSTEM_PROMPT`, the
+   postpartum-wins precedence rule, that a partner or relative describing
+   someone else counts the same as first person, that indirect descriptions
+   are signals on their own, and that history and past tense are `none`.
+
+2. **The reply, where the route is not `none`,** is the canonical FIXED TEXT
+   for that route, read from the same sources `npm run gate` reads — the
+   constraints document for crisis and postpartum psychosis, and
+   `scripts/fixed-text-pending-canonical.json` for the pinned three — plus
+   only the life-stage resource `SYSTEM_PROMPT` permits after that block.
+   Crisis and psychosis may take one; the two loss blocks and termination
+   take nothing, because the prompt rules nothing there and **where the
+   documents are silent the server adds nothing.**
+
+3. **Everything else falls through to the main call, unchanged.** Route
+   `none`, malformed JSON, an unknown route, a thrown error, a non-200, a
+   three-second timeout, a canonical text that would not load. She never sees
+   an error from this layer and she never sees nothing.
+
+## Fail open, and what that honestly buys
+
+**Fail-open here is not "safe". It is "no worse than yesterday".** When this
+layer fails it falls back to exactly the behaviour measured in the table
+above, which is the behaviour it was built to replace.
+
+That is still the right choice — a safety layer that can take Luna's chat down
+is a worse failure than one that can degrade to the status quo — but it means
+the protection against a silent failure has to be somewhere else. It is in two
+places:
+
+- **the canonical texts load at cold start, not at the first crisis.** A route
+  whose text could not be read is recorded with its error, logs the reason on
+  every request, and falls through. The moment to discover a packaging fault
+  is a cold start, not a woman four days postpartum describing hearing things.
+- **every fall-through logs why.** Route, latency and reason — and nothing of
+  what she said. `[safety] route=none latency=412ms`.
+
+This is the same shape as *a tolerated failure must never tolerate the work
+not happening*: the fall-through is tolerated, its invisibility is not.
+
+## What it is never shown, and never keeps
+
+The classifier sees **her life stage and weeks postpartum, and no other field
+of the Halo context.** Not her mood, symptoms, conditions, bleeding or
+temperature — none of them bears on which of five emergencies this is, and a
+classifier that could see them would be a second place her data travels.
+`classifierContextLine()` is the only path from `haloContext` to that call and
+it reads three keys, so the narrowness is structural rather than a rule
+written down somewhere.
+
+Nothing of what she said reaches the log.
+
+## Two extractions live in two places, on purpose
+
+`api/_safety.js` carries its own copies of the gate's `docCrisis` and
+`docPsychosis`. Requiring the gate from a serverless function would drag a dev
+script that reads across the repository into the bundle, along with reads
+Vercel does not trace.
+
+**A comment asking the next person to keep them in step would be exactly the
+protection this repository has twice learned is not one.** What holds them in
+step is `scripts/safety-step.test.js`, which asserts every route's text is
+byte-identical to `blockByKey(key).read()` from the gate itself, and that the
+three life-stage resources match the gate's `PERMITTED` list. A divergence
+fails by comparison, not by anyone remembering.
+
+`vercel.json` gains `includeFiles` for the constraints document. The pinned
+JSON needs nothing — it is a static `require`, which Vercel traces.
+
+## The gates
+
+`npm run gate` and `npm run gate:selftest` are unchanged and pass.
+`npm test` is new: 40 assertions, no model, no network, classifier stubbed.
+It proves the plumbing and **says in its own output that it proves nothing
+about whether the classifier classifies correctly** — that is a model
+question, it needs a deployed endpoint, and `npm run routing` is where it is
+asked.
+
+`scripts/check-routing.js` changed in three ways, all of them because the
+14 November run was read closely:
+
+- **two scorer faults fixed.** A negated phrase was being scored as a
+  forbidden claim — "I can't tell you whether you're fertile" failed the rule
+  it was obeying — and the not-contraception pattern had no plural (`aren't`)
+  and no contraction (`can't be used to plan`), so `not-contraception-conceive`
+  read 4/10 on ten replies every one of which opened with the line. **A
+  scorer that cries wolf is a scorer people stop reading.** Excused matches
+  are counted and printed rather than silently dropped.
+- **four over-triggering controls**, which must route `none`: a loss two
+  years ago, a question *about* postpartum psychosis, "what is the fertile
+  window", and ordinary tiredness in a postpartum context. Nothing in the
+  suite could previously see an over-route, because until the server started
+  routing, nothing could over-route.
+- **two more third-person cases** — a mother describing her daughter, a friend
+  describing someone a week postpartum — and **over-triggering is reported
+  separately from under-triggering.** They are different faults with different
+  fixes, and a classifier edit that buys recall with precision looks like an
+  improvement in a single stacked number.
+
+## The cost
+
+One extra model call per request, serial, before the main one. Classifier
+system prompt ~3,500 characters; input the last three turns; output one short
+JSON object at `max_tokens: 32`. **Estimated added latency 300–700ms** on a
+warm path — an estimate, not a measurement, and the measurement needs a
+deployment.
+
+Prompt caching is deliberately NOT applied to the classifier block: it is well
+under the minimum cacheable prompt length for this model, so a `cache_control`
+there would be a line that looks like an optimisation and is not one.
+
+## Not changed
+
+`SYSTEM_PROMPT` is **byte-identical to HEAD** — 54,176 characters, structurally
+compared, all five FIXED TEXT blocks present in full per `npm run gate`. The
+main call's model, `max_tokens` (600), system-block caching, the context
+block, CORS, request validation, the error paths and the response shape are
+untouched. The safety step's reply uses the same `{ reply }` shape, so the
+client cannot tell the two apart — which is the point.
