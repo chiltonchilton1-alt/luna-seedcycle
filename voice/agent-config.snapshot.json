@@ -1,0 +1,320 @@
+{
+  "_note": "SNAPSHOT of the ElevenLabs agent configuration, fetched 14 November 2026 by GET /v1/convai/agents/{id}. READ-ONLY; nothing writes the dashboard from this repo. Not the source of truth. Selected fields only — the full response also carries phone/whatsapp/workflow/access blocks that bear on nothing here. No secret-shaped value is present in this file: the agent declares no tools, no secrets, no custom LLM and no MCP server, so there was nothing to redact. The system prompt itself is in voice/prompt.md.",
+  "fetched": "2026-11-14",
+  "agent_id": "agent_5001kehdf6nmeqyr7nf4ga7k3d91",
+  "name": "Luna",
+  "version_id": "agtvrsn_4501m4ka4avcfw59m0qywpfh3xa6",
+  "metadata": {
+    "created": "2026-01-09T12:59:59.000Z",
+    "updated": "2026-10-10T16:25:24.000Z"
+  },
+  "first_message": "Hi, I'm Luna. I'm here to help you understand your cycle and feel more like yourself. Ask me anything — how you're feeling today, what's going on in your current phase, or how seed cycling works.",
+  "language": "en",
+  "llm": {
+    "model": "claude-haiku-4-5",
+    "temperature": 0,
+    "max_tokens": -1,
+    "enable_prompt_caching": true,
+    "service_tier": "standard",
+    "reasoning_effort": null,
+    "thinking_budget": null,
+    "backup_llm_config": {
+      "preference": "default"
+    },
+    "cascade_timeout_seconds": 8,
+    "ignore_default_personality": false
+  },
+  "custom_llm": null,
+  "bedrock_llm": null,
+  "speech_engine": null,
+  "system_prompt": {
+    "length_chars": 11010,
+    "stored_in": "voice/prompt.md"
+  },
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {
+      "cycle_day": "8",
+      "cycle_length": "28",
+      "phase": "follicular",
+      "mood": "7",
+      "energy": "high",
+      "sleep_hours": "7.5",
+      "streak": "5",
+      "goal": "hormone balance"
+    }
+  },
+  "dynamic_variables_declared_in_prompt": [
+    "cycle_day",
+    "cycle_length",
+    "phase",
+    "life_stage",
+    "still_cycling",
+    "weeks_postpartum",
+    "feeding_state",
+    "fertility_intent",
+    "conditions",
+    "mood",
+    "energy",
+    "sleep_hours",
+    "streak",
+    "goal"
+  ],
+  "tools": {
+    "tools": [],
+    "tool_ids": [],
+    "built_in_tools_enabled": [],
+    "mcp_server_ids": [],
+    "native_mcp_server_ids": [],
+    "enable_parallel_tool_calls": false
+  },
+  "knowledge_base": [
+    {
+      "type": "file",
+      "name": "KB6_Signposting_Safety_and_Boundaries.docx",
+      "id": "K5LCKajLxsheI3gjRJES",
+      "usage_mode": "auto"
+    },
+    {
+      "type": "file",
+      "name": "KB5_Halo_of_Health_Pillars.docx",
+      "id": "RQH90RokPft68x7dH0T7",
+      "usage_mode": "auto"
+    },
+    {
+      "type": "file",
+      "name": "KB4_Chronic_Conditions_Neurodiversity_and_Mental_Health.docx",
+      "id": "jJ5XoN30cfuEYbkCOVRV",
+      "usage_mode": "auto"
+    },
+    {
+      "type": "file",
+      "name": "KB3_Life_Stages_and_Cycles.docx",
+      "id": "vMWYwVYEuQA7D52StSPl",
+      "usage_mode": "auto"
+    },
+    {
+      "type": "file",
+      "name": "KB2_Seed_Cycle_Product_and_Practice.docx",
+      "id": "kuGhW7OTukPGEe5Z294M",
+      "usage_mode": "auto"
+    },
+    {
+      "type": "file",
+      "name": "KB1_Luna_Voice_and_Response_Rules.docx",
+      "id": "DeuHpndBtLQsTs2IP0r7",
+      "usage_mode": "auto"
+    }
+  ],
+  "rag": {
+    "enabled": false,
+    "embedding_model": "e5_mistral_7b_instruct",
+    "optional_rag_enabled": false,
+    "max_vector_distance": 0.6,
+    "max_documents_length": 50000,
+    "max_retrieved_rag_chunks_count": 20,
+    "num_candidates": null,
+    "query_rewrite_prompt_override": null,
+    "knowledge_base_tool_info": null,
+    "include_source_urls": false
+  },
+  "tts": {
+    "model_id": "eleven_v4_turbo",
+    "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+    "agent_output_audio_format": "pcm_16000",
+    "optimize_streaming_latency": 3,
+    "stability": 0.5,
+    "speed": 1.06,
+    "similarity_boost": 0.75,
+    "text_normalisation_type": "system_prompt",
+    "pronunciation_dictionary_locators": []
+  },
+  "asr": {
+    "quality": "high",
+    "provider": "scribe_realtime",
+    "user_input_audio_format": "pcm_16000",
+    "keywords": []
+  },
+  "turn_taking": {
+    "turn_timeout": 7,
+    "initial_wait_time": null,
+    "mode": "turn",
+    "turn_eagerness": "normal",
+    "silence_end_call_timeout": -1,
+    "speculative_turn": true,
+    "retranscribe_on_turn_timeout": false,
+    "interruption_ignore_terms": [],
+    "disable_first_message_interruptions": false
+  },
+  "vad": {
+    "background_voice_detection": false
+  },
+  "conversation": {
+    "text_only": false,
+    "max_duration_seconds": 600,
+    "client_events": [
+      "audio",
+      "interruption",
+      "agent_response",
+      "user_transcript",
+      "agent_response_correction",
+      "agent_tool_response"
+    ],
+    "monitoring_enabled": false,
+    "file_input": {
+      "enabled": true,
+      "max_files_in_memory": 10,
+      "max_files_per_conversation": 10
+    },
+    "source_attribution": false
+  },
+  "platform": {
+    "privacy": {
+      "record_voice": true,
+      "retention_days": -1,
+      "delete_transcript_and_pii": false,
+      "delete_audio": false,
+      "apply_to_existing_conversations": false,
+      "zero_retention_mode": false,
+      "encrypt_conversations": false,
+      "nested_history_redaction": false,
+      "conversation_history_redaction": {
+        "enabled": false,
+        "entities": [],
+        "excluded_data_collection_ids": []
+      },
+      "user_memory": {
+        "enabled": false,
+        "scale": "balanced",
+        "identity_policy": {
+          "rules": [
+            {
+              "verification_method": "workspace_asserted"
+            }
+          ]
+        }
+      }
+    },
+    "guardrails": {
+      "version": "1",
+      "focus": {
+        "is_enabled": false
+      },
+      "prompt_injection": {
+        "is_enabled": false
+      },
+      "synthetic_voice": {
+        "is_enabled": false
+      },
+      "human_voice": {
+        "is_enabled": false
+      },
+      "content": {
+        "execution_mode": "streaming",
+        "config": {
+          "sexual": {
+            "is_enabled": false,
+            "threshold": 0.2363
+          },
+          "violence": {
+            "is_enabled": false,
+            "threshold": 0.1514
+          },
+          "harassment": {
+            "is_enabled": false,
+            "threshold": 0.1895
+          },
+          "self_harm": {
+            "is_enabled": false,
+            "threshold": 0.0747
+          },
+          "profanity": {
+            "is_enabled": false,
+            "threshold": 0.3828
+          },
+          "religion_or_politics": {
+            "is_enabled": false,
+            "threshold": 0.1621
+          },
+          "medical_and_legal_information": {
+            "is_enabled": false,
+            "threshold": 0.3184
+          }
+        },
+        "trigger_action": {
+          "type": "end_call"
+        }
+      },
+      "moderation": {
+        "execution_mode": "streaming",
+        "config": {
+          "sexual": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "violence": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "violence_graphic": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "harassment": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "harassment_threatening": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "hate": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "hate_threatening": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "self_harm_instructions": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "self_harm": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "self_harm_intent": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "sexual_minors": {
+            "is_enabled": false,
+            "threshold": 0.3
+          }
+        }
+      },
+      "custom": {
+        "config": {
+          "configs": []
+        }
+      }
+    },
+    "testing": {
+      "attached_tests": [],
+      "referenced_tests_ids": []
+    },
+    "evaluation": {
+      "criteria": []
+    },
+    "data_collection": {},
+    "analysis_items": {
+      "evaluation_criteria": [],
+      "data_collection": []
+    },
+    "safety": {
+      "is_blocked_ivc": false,
+      "is_blocked_non_ivc": false,
+      "ignore_safety_evaluation": false
+    }
+  }
+}
