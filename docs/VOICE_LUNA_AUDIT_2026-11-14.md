@@ -579,3 +579,72 @@ Two items that are **not** code jobs and need a person:
   48,491 / 182,017 / 134,299 / 62,898 / 28,102 bytes).
 - **Nothing was changed in ElevenLabs, in `api/`, in `src/`, and the voice
   toggle was not hidden.**
+
+---
+
+## Trial endpoint built — 14 November 2026
+
+§8 job 7, the custom-LLM spike, is built as `api/voice-llm.js`. **It has been
+run against nothing.** This section records what now exists and what the
+building of it did not answer.
+
+**What exists.** An OpenAI Chat-Completions endpoint speaking SSE, written to
+the shapes §7(a) reads off ElevenLabs' custom-LLM page. It imports
+`SYSTEM_PROMPT`, `buildSystem` and `safetyStep` rather than restating them, so
+there is no second prompt and no second safety layer. The ElevenLabs system
+message is dropped. A spoken-register addendum (`voice/addendum.md`) is
+appended as a final system block. 38 plumbing tests pass with no model and no
+network; `vercel.json` carries the function with `maxDuration` and
+`includeFiles` for the constraints document and the addendum.
+
+**The latency design, which was the question §7(a) said a spike had to
+answer.** The classifier and the main call start at the same moment and the
+main call's output is held until the classifier answers. So the added delay
+before the first spoken word is not 300–700ms of classifier; it is
+`max(0, classifierLatency − mainTimeToFirstToken)`, bounded by 3,000ms. Both
+calls are the same model on the same account, the classifier's output is one
+short JSON object at `max_tokens: 32` and the main call's first token is one
+token, so **the two are expected to land within a few hundred milliseconds of
+each other and the added silence is expected to be small.**
+
+That is an argument, not a measurement, and the argument has a known weak
+point: the classifier's input is three turns and the main call's is a 54,400-
+character cached system prompt, so a cache MISS on the main call makes it
+slower and the hold free, while a cache HIT makes it faster and the hold
+visible. **The worst case remains 3,000ms of silence**, when the classifier
+hangs and its deadline has to run out. Whether a shorter voice-only deadline
+is wanted is a decision to make after a trial agent has produced real numbers,
+not before.
+
+**What is still unknown, and the first two are unchanged by anything built
+today.**
+
+- **How dynamic variables reach a custom LLM is still undocumented.** The
+  endpoint looks in three places and invents nothing, which is a mitigation
+  and not an answer. Which of the three ElevenLabs actually uses — if any —
+  needs one session with a trial agent.
+- **What happens to the knowledge base when a custom LLM is set is still
+  undocumented.** The blog describes RAG being "often bypassed"; the
+  custom-LLM page says nothing. If the six documents still reach the model,
+  the second source of truth survives the cutover and §§1, 2 and 6 stay live.
+- **Whether ElevenLabs accepts this exact SSE shape is unproven.** Chunk
+  field-by-field conformance is written from the documented example. An
+  endpoint that satisfies a written contract is not an endpoint known to work.
+- **`stream: false` is not supported.** Every authorised request is answered
+  with SSE whatever the flag says, because ElevenLabs' contract is SSE and a
+  second response shape that nothing exercises is a path that will be wrong
+  when it is first used. If a probe needs non-streamed JSON, that is a change.
+- **The `includeFiles` brace glob is unverified.** `voice/addendum.md` reaches
+  the deployed function only if Vercel expands
+  `{docs/…,voice/addendum.md}`. If it does not, the endpoint still serves and
+  writes `[voice-llm] VOICE ADDENDUM UNAVAILABLE` at every cold start — **that
+  log line is the check**, and it is worth reading once after the first
+  deploy.
+- **`VOICE_LLM_SECRET` is set nowhere.** Until it is, the endpoint refuses
+  every request with 503. That is the intended resting state for something
+  nothing is pointed at.
+
+**Jobs 1, 2, 3, 4, 5 and 6 of §8 are untouched.** In particular job 1 — the
+placeholder question — is still the cheapest unknown in this document, and
+building the endpoint has not made it smaller: it has only put a second,
+narrower door in front of it for the day voice comes through here.

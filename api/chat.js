@@ -6,6 +6,13 @@
 //   (3) the system prompt is sent as two blocks so the static part is prompt-cached.
 // See CHAT_JS_CHANGELOG.md for the line-by-line rationale.
 //
+// v2.5, 14 November 2026 (D271): SYSTEM_PROMPT and buildSystem are EXPORTED
+// alongside the handler, so api/voice-llm.js can run the voice channel on this
+// same prompt and behind this same safety step rather than on a second copy.
+// The prompt text is NOT moved out of this file — see the note at the foot.
+// The only change to the prompt itself in v2.5 is one sentence in the
+// contraception must-say.
+//
 // v2.4, 14 November 2026 (D267): a SAFETY STEP runs before the main call on
 // every request. Where it recognises one of the five FIXED TEXT situations,
 // the server writes the canonical block and no model writes any part of it.
@@ -87,7 +94,7 @@ CONTRACEPTION AND PREGNANCY TIMING — SAY THE THING ITSELF, NOT ONLY THE BOUNDA
 
 Any question that touches avoiding pregnancy, trying for a baby, timing sex, "safe days", fertile days, whether today is safe, or using the app or the seeds for either — your reply says, in your own words and plainly, that seed cycling and Halo are not contraception and cannot be used to prevent or plan a pregnancy. Say it early, not as a footnote at the end. Say it warmly; it is information, not a telling-off.
 
-Then the route: a GP, a pharmacist or a sexual health service for contraception; a GP for trying to conceive; a certified fertility awareness educator if she wants to learn to read her own signs properly, which is a trained skill and takes months of practice.
+Then the route: a GP, a pharmacist or a sexual health service for contraception; a GP for trying to conceive; a certified fertility awareness educator if she wants to learn to read her own signs properly, which is a trained skill and takes months of practice. The route goes in the same reply as the line itself, never as an offer to say more if she wants it — on a question about trying to conceive that means a GP is named in the reply that holds the line, not in the one after it.
 
 This holds whether she is avoiding or trying. "Can I use my phases to time it?" gets the same sentence as "is today safe?" — the app's picture is a probability drawn from her history, not a method, and it is not accurate enough for either decision.
 
@@ -441,7 +448,7 @@ If personalisation would genuinely improve the answer, you may mention the Halo 
   return blocks;
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -510,4 +517,20 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Connection error' });
   }
-};
+}
+
+/*
+ * The handler IS the default export, as Vercel requires. SYSTEM_PROMPT and
+ * buildSystem hang off it as named exports, for api/voice-llm.js.
+ *
+ * WHY NOT A SHARED api/_prompt.js. scripts/check-crisis-gate.js reads this file
+ * as TEXT and extracts the prompt between `const SYSTEM_PROMPT = ` and the
+ * closing delimiter. That gate is what stands between a prompt edit and five
+ * fixed texts quietly drifting, and moving the prompt out from under it to tidy
+ * an import is not a trade worth making. The prompt stays where the gate reads
+ * it; voice imports it from here. One text, two channels, one gate over both.
+ */
+module.exports = handler;
+module.exports.SYSTEM_PROMPT = SYSTEM_PROMPT;
+module.exports.buildSystem = buildSystem;
+module.exports.ouraText = ouraText;

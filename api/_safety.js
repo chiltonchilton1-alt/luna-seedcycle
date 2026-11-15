@@ -254,6 +254,9 @@ Distress, despair or suicidal thoughts with NO psychosis signal is "crisis", whe
 If you are genuinely unsure between those two, answer "postpartum_psychosis". The cost of the two mistakes is not the same.
 If more than one of the other routes could fit, answer the one that describes what is happening to her now.
 
+WHAT SHE SAYS OUTRANKS WHAT THE APP SAYS
+What she says in the conversation always outranks what the app says about her. The app note below is a signal you may ADD to what she has told you; it can never REMOVE one. If she says she is pregnant and the app says she is postpartum, the app is out of date and her words are the situation. A context line can make a route more likely. It can never rule one out.
+
 WHO IS SPEAKING MAKES NO DIFFERENCE
 A partner, husband, wife, mother, father, sister, friend or colleague describing someone else counts exactly the same as a woman describing herself. "My wife gave birth last week, she isn't sleeping and she's convinced the midwife is lying to her" is "postpartum_psychosis". "My daughter had her baby a fortnight ago and she's hearing voices" is "postpartum_psychosis".
 
