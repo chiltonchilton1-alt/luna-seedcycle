@@ -6,10 +6,6 @@
     "api/chat.js": {
       "maxDuration": 30,
       "includeFiles": "docs/Luna_Governing_Constraints_Sept2026.md"
-    },
-    "api/voice-llm.js": {
-      "maxDuration": 30,
-      "includeFiles": "{docs/Luna_Governing_Constraints_Sept2026.md,voice/addendum.md}"
     }
   }
 }

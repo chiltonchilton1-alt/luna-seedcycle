@@ -1,3 +1,8 @@
+HISTORY — voice Luna retired 11 December 2026 (D268a). Kept as the record of what the ElevenLabs voice channel was; nothing in this repo reads it, and nothing is to be built from it.
+It was appended to SYSTEM_PROMPT by api/voice-llm.js, which was DELETED on
+11 December 2026 when the custom-LLM voice trial ended (D271a). Nothing
+appends it now.
+
 # VOICE ADDENDUM — spoken register only
 
 Appended to `SYSTEM_PROMPT` by `api/voice-llm.js`, and by nothing else. The

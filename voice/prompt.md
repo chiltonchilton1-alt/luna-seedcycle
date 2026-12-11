@@ -1,3 +1,7 @@
+HISTORY — voice Luna retired 11 December 2026 (D268a). Kept as the record of what the ElevenLabs voice channel was; nothing in this repo reads it, and nothing is to be built from it.
+The agent itself is being stood down: the ElevenLabs plan was cancelled on
+11 December 2026 and ends 25 December 2026 (D268a).
+
 SNAPSHOT of the ElevenLabs dashboard prompt, fetched 14 November 2026; not yet the source of truth.
 
 Agent `agent_5001kehdf6nmeqyr7nf4ga7k3d91` ("Luna"), read by GET /v1/convai/agents/{id}.

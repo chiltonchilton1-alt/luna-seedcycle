@@ -6,12 +6,20 @@
 //   (3) the system prompt is sent as two blocks so the static part is prompt-cached.
 // See CHAT_JS_CHANGELOG.md for the line-by-line rationale.
 //
-// v2.5, 14 November 2026 (D271): SYSTEM_PROMPT and buildSystem are EXPORTED
-// alongside the handler, so api/voice-llm.js can run the voice channel on this
-// same prompt and behind this same safety step rather than on a second copy.
-// The prompt text is NOT moved out of this file — see the note at the foot.
-// The only change to the prompt itself in v2.5 is one sentence in the
+// v2.5, 14 November 2026 (D271): SYSTEM_PROMPT and buildSystem were EXPORTED
+// alongside the handler so that api/voice-llm.js could run the voice channel on
+// this same prompt and behind this same safety step rather than on a second
+// copy. The prompt text is NOT moved out of this file — see the note at the
+// foot. The only change to the prompt itself in v2.5 is one sentence in the
 // contraception must-say.
+//
+// 11 DECEMBER 2026 (D268a, D271a): THAT CONSUMER IS GONE. Voice Luna was
+// removed and api/voice-llm.js was deleted, so those two named exports now
+// have NO IMPORTER — nothing in this repo requires this file as a module;
+// scripts/check-crisis-gate.js reads it as TEXT. The exports are left in place
+// because removing them changes this module's interface, which the removal job
+// was scoped not to touch. They are dead weight, not a live seam: the only
+// channel now is the text one, served by the handler below.
 //
 // v2.4, 14 November 2026 (D267): a SAFETY STEP runs before the main call on
 // every request. Where it recognises one of the five FIXED TEXT situations,
@@ -521,14 +529,16 @@ async function handler(req, res) {
 
 /*
  * The handler IS the default export, as Vercel requires. SYSTEM_PROMPT and
- * buildSystem hang off it as named exports, for api/voice-llm.js.
+ * buildSystem hang off it as named exports, which api/voice-llm.js once read.
+ * THAT FILE WAS DELETED on 11 December 2026 (D268a, D271a) and nothing has
+ * imported them since — see the dated note in the header.
  *
  * WHY NOT A SHARED api/_prompt.js. scripts/check-crisis-gate.js reads this file
  * as TEXT and extracts the prompt between `const SYSTEM_PROMPT = ` and the
  * closing delimiter. That gate is what stands between a prompt edit and five
  * fixed texts quietly drifting, and moving the prompt out from under it to tidy
  * an import is not a trade worth making. The prompt stays where the gate reads
- * it; voice imports it from here. One text, two channels, one gate over both.
+ * it. One text, one channel, one gate over it.
  */
 module.exports = handler;
 module.exports.SYSTEM_PROMPT = SYSTEM_PROMPT;

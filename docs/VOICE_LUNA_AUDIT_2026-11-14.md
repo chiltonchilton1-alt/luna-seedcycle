@@ -1,4 +1,10 @@
-LIVE — the voice-channel audit of 14 November 2026 (D266, D268). Read-only against ElevenLabs; no decision allocated.
+HISTORY — voice Luna retired 11 December 2026 (D268a). Kept as the record of what the ElevenLabs voice channel was; nothing in this repo reads it, and nothing is to be built from it.
+It audited the voice channel on 14 November 2026 (D266, D268); D268a replaced
+D268 and removed the channel. Two of its findings have since been overtaken:
+the agent's privacy settings now read record_voice false, retention_days 0,
+delete_transcript_and_pii true, delete_audio true, with 0 stored
+conversations (Michael, 11 December 2026), and the custom-LLM trial it
+proposed was ended by D271a.
 
 # VOICE LUNA — AUDIT, 14 November 2026
 

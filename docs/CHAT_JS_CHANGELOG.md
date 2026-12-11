@@ -931,3 +931,56 @@ They prove **nothing about ElevenLabs.** No request left the process.
 set nowhere, and the audit is explicit that how dynamic variables reach a
 custom LLM is undocumented — so the context path above is written to a
 contract, not to an observed behaviour.
+
+
+# Voice Luna removed — 11 December 2026 (D268a, D270a, D271a)
+
+`api/chat.js` is UNCHANGED by this entry. `SYSTEM_PROMPT` is unchanged, the
+safety step in `api/_safety.js` is unchanged, and the gate and its selftest
+are unchanged. What went is the second channel and the trial endpoint beside
+it; what is left is one Luna, reached by typing.
+
+**The rulings.** D268a replaces D268: voice Luna on ElevenLabs is removed,
+text Luna stays. D270a replaces D270: the Chat/Voice switch is removed from
+the page rather than hidden. D271a replaces D271: the custom-LLM voice trial
+is ended, and its endpoint, rewrite and tests are deleted. The ElevenLabs
+plan was cancelled on 11 December 2026 and ends 25 December 2026.
+
+**Deleted.** `api/voice-llm.js` (the custom-LLM endpoint, v2.5), its 38
+plumbing tests in `scripts/voice-llm.test.js`, and
+`scripts/voice-delete-conversations.js` (the D269 retention script — there is
+no longer an agent to delete conversations from, and the dashboard reported 0
+stored on 11 December). `@11labs/react` is out of `package.json` and out of
+the lockfile. `vercel.json` loses the `api/voice-llm.js` function entry; the
+`api/chat.js` entry and its `includeFiles` are untouched.
+
+**`npm test` is now `node scripts/safety-step.test.js` alone**, and
+`test:voice` is gone with the file it ran. The voice tests proved nothing
+about ElevenLabs — their own note said no request ever left the process — so
+removing them removes no coverage of a live path.
+
+**With one mode there is no mode.** `src/App.jsx` loses the `useConversation`
+hook, `AGENT_ID`, the two-minute inactivity timer, the dynamic-variable block,
+the voice panel and its styles, the `wavebar` keyframes — and `mode` itself,
+along with `switchMode`. The question chips now call `sendText` directly
+instead of switching to chat first. The status pill loses its `speaking`
+state, which the voice hook was the only writer of. The embed view
+(`?embed=true`) keeps the 16px top padding the toggle used to carry, moved
+onto the interaction zone, so the transcript, composer and status line sit
+where they did and nothing is stranded where the toggle was.
+
+**Kept as history, each bannered on its first line:** `voice/prompt.md`,
+`voice/agent-config.snapshot.json`, `voice/addendum.md` and
+`docs/VOICE_LUNA_AUDIT_2026-11-14.md`. The snapshot carries its banner as its
+first JSON member rather than a bare text line, so that it still parses. It
+also now says what it is wrong about: fetched 14 November, it predates the
+agent privacy settings Michael read on 11 December — `record_voice` false,
+`retention_days` 0, `delete_transcript_and_pii` true, `delete_audio` true, 0
+stored conversations.
+
+**What a woman sees.** The Luna page opens on the chat it used to open on,
+with no Chat/Voice switch above it. Nothing announces a removal, because for
+anyone who only ever typed there is nothing to announce. Voice LOGGING in the
+Halo app is a different thing entirely and is untouched: it is browser speech
+recognition plus `/api/voice-parse` in the Halo repo, and it never spoke to
+ElevenLabs.
